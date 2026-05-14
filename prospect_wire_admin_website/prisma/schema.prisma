@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("COACH_ADMIN")
+  teamId    String?
+  team      Team?    @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+model Team {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  publicUrl       String?
+  school          String
+  city            String?
+  state           String   @default("Arkansas")
+  sport           String   @default("Football")
+  mascot          String?
+  headCoach       String?
+  coachEmail      String?
+  logoUrl         String?
+  bannerUrl       String?
+  primaryColor    String   @default("#111111")
+  secondaryColor  String   @default("#FFFFFF")
+  accentColor     String   @default("#B6FF00")
+  textColor       String   @default("#FFFFFF")
+  tagline         String?
+  about           String?
+  scheduleUrl     String?
+  hudlTeamUrl     String?
+  isPublished     Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  players         Player[]
+  admins          User[]
+}
+model Player {
+  id          String   @id @default(cuid())
+  teamId      String
+  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  firstName   String
+  lastName    String
+  slug        String
+  position    String?
+  classYear   String?
+  hometown    String?
+  jersey      String?
+  gpa         String?
+  email       String?
+  phone       String?
+  xHandle     String?
+  instagram   String?
+  hudlUrl     String?
+  photoUrl    String?
+  bio         String?
+  isFeatured  Boolean  @default(false)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  stats       Stat[]
+  offers      Offer[]
+  @@unique([teamId, slug])
+}
+model Stat {
+  id        String @id @default(cuid())
+  playerId  String
+  player    Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  label     String
+  value     String
+}
+model Offer {
+  id        String @id @default(cuid())
+  playerId  String
+  player    Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  school    String
+  logoUrl   String?
+  date      String?
+}
